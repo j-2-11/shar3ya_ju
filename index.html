@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>صراحة أم جرأة؟ 🎀</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap');
+:root {
+  --pink:#f5a9c8; --dark:#bd648c; --light:#fff0f6;
+  --white:#fff; --ink:#684052; --border:#f4c7d9;
+}
+*{box-sizing:border-box}
+body{
+ margin:0; font-family:'Tajawal',sans-serif;
+ background:linear-gradient(145deg,#fff0f6,#ffe2ee,#fff8fb);
+ color:var(--ink); min-height:100vh; padding:18px;
+}
+button,select{font-family:inherit;cursor:pointer}
+button{
+ border:0;border-radius:16px;padding:12px 18px;
+ background:var(--pink);color:white;font-weight:800;
+ font-size:16px;box-shadow:0 4px 0 #d987aa;
+}
+button:active{transform:translateY(3px);box-shadow:none}
+button.secondary{background:#fff;color:var(--dark);border:1px solid var(--border);box-shadow:none}
+button.small{padding:7px 12px;font-size:14px}
+header{text-align:center;padding:12px}
+h1{font-size:clamp(30px,7vw,48px);color:#c66e96;margin:8px}
+.subtitle{color:#a66c83;font-weight:700}
+.container{max-width:850px;margin:auto}
+.card{
+ background:rgba(255,255,255,.92);border:2px solid var(--border);
+ border-radius:25px;padding:20px;margin:16px 0;
+ box-shadow:0 8px 22px #d78eaa22;
+}
+h2{color:#c66e96;margin-top:0}
+.teams{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.team{
+ background:#fff4f8;border:1px solid var(--border);
+ padding:13px;border-radius:17px;text-align:center;
+}
+.team strong{display:block;font-size:17px}
+.score{font-size:26px;font-weight:900;color:#c66e96}
+.controls{display:flex;gap:9px;flex-wrap:wrap;justify-content:center}
+select{
+ padding:12px;border:1px solid var(--border);
+ border-radius:14px;background:#fff;color:var(--ink);font-size:16px;
+}
+.wheel{
+ width:min(270px,75vw);height:min(270px,75vw);
+ margin:15px auto;border-radius:50%;
+ background:conic-gradient(#f6c1d6 0 45deg,#fff 45deg 90deg,
+ #f6c1d6 90deg 135deg,#fff 135deg 180deg,
+ #f6c1d6 180deg 225deg,#fff 225deg 270deg,
+ #f6c1d6 270deg 315deg,#fff 315deg);
+ border:9px solid white;outline:3px solid var(--border);
+ display:flex;align-items:center;justify-content:center;
+ text-align:center;padding:25px;font-size:23px;font-weight:900;
+ color:#ad527a;box-shadow:0 5px 20px #d987aa44;
+}
+.result{font-size:22px;font-weight:900;color:#bd648c;text-align:center;min-height:34px}
+.question{
+ background:#fff5f9;border:2px dashed #e9a9c5;
+ border-radius:20px;padding:22px;text-align:center;
+ font-size:21px;font-weight:800;line-height:1.8;margin:15px 0;
+}
+.answer{display:none;background:#fdf0f6;padding:15px;border-radius:15px;line-height:1.8}
+.timer{font-size:40px;font-weight:900;color:#c66e96;text-align:center;margin:10px}
+footer{text-align:center;color:#b17a91;padding:22px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+  <div style="font-size:30px">🎀 ♡ ✨</div>
+  <h1>صراحة أم جرأة؟</h1>
+  <div class="subtitle">مسابقة توحيد الله وبرّ الوالدين</div>
+  <div style="margin-top:8px">୨ৎ المعرفة، التعاون، والمرح ୨ৎ</div>
+</header>
+
+<section class="card">
+<h2>🌸 الفرق المشاركة</h2>
+<div class="teams" id="teams"></div>
+<div class="controls" style="margin-top:14px">
+<button class="secondary small" onclick="resetScores()">إعادة النقاط</button>
+</div>
+</section>
+
+<section class="card">
+<h2>🎡 عجلة اختيار الطالبة</h2>
+<div class="wheel" id="wheel">♡ مستعدات؟ ♡</div>
+<div class="controls">
+<button onclick="spin()">اختاري طالبة!</button>
+</div>
+<div class="result" id="winner"></div>
+</section>
+
+<section class="card">
+<h2>🎀 اختاري التحدي</h2>
+<div class="controls">
+<button onclick="newQuestion('truth')">💗 صراحة</button>
+<button onclick="newQuestion('dare')">🌷 جرأة</button>
+<button onclick="newQuestion('luck')">🍀 حظ</button>
+</div>
+<div class="question" id="prompt">اختاري نوع التحدي لتبدأ اللعبة ♡</div>
+<div class="answer" id="answer"></div>
+<div class="controls">
+<button class="secondary" id="reveal" onclick="revealAnswer()" style="display:none">إظهار الإجابة</button>
+<button class="secondary" onclick="nextPrompt()">السؤال التالي ↻</button>
+</div>
+<div id="taskActions" class="controls" style="margin-top:12px"></div>
+</section>
+
+<section class="card">
+<h2>🏆 احتساب النقاط</h2>
+<p style="text-align:center">اختاري الفريق ثم أضيفي أو اخصمي النقاط حسب نتيجة التحدي.</p>
+<div class="controls">
+<select id="teamSelect">
+<option>التوحيد</option><option>الإحسان</option>
+<option>الصدقة</option><option>الرحمة</option>
+</select>
+<button onclick="changeScore(1)">+1 نقطة</button>
+<button onclick="changeScore(2)">+2 نقطتين</button>
+<button class="secondary" onclick="changeScore(-1)">-1 نقطة</button>
+</div>
+</section>
+
+<section class="card">
+<h2>⏱️ المؤقت</h2>
+<div class="timer" id="timer">00:30</div>
+<div class="controls">
+<button onclick="startTimer()">ابدأ</button>
+<button class="secondary" onclick="pauseTimer()">إيقاف</button>
+<button class="secondary" onclick="resetTimer()">إعادة</button>
+</div>
+</section>
+
+<section class="card">
+<h2>🎵 الصوت</h2>
+<div class="controls">
+<button class="secondary" onclick="toggleSound()" id="soundBtn">الصوت: مغلق 🔇</button>
+</div>
+</section>
+
+<footer>صُنع بكل حب ♡ بالتوفيق للجميع 🎀</footer>
+</div>
+
+<script>
+const teams=["التوحيد","الإحسان","الصدقة","الرحمة"];
+const students=[
+"رند","زهرة","وردة","وصايف","أسماء","الريم","حفصة","الجازي",
+"سجود","سارة محمد","أفنان","ريناد","الدانة","ساره خليل",
+"الجوري","لونا","رسيل","جودي محمد","شيخة","ملك","رفيدة",
+"ليلاس","شهد","يارا"
+];
+
+const questions=[
+{q:"ما المقصود بتوحيد الله؟",a:"إفراد الله تعالى بالعبادة، والإيمان بأنه وحده المستحق للعبادة."},
+{q:"ما حق الوالدين الذي أكدت عليه الآيات بعد عبادة الله؟",a:"الإحسان إلى الوالدين وبرّهما."},
+{q:"كيف يكون برّ الوالدين بالكلام؟",a:"باختيار الكلام الطيب، وعدم قول ما يدل على التضجر أو الإساءة."},
+{q:"ماذا نفعل إذا طلب الوالدان منا أمرًا لا يجوز؟",a:"لا نطيعهما في المعصية، مع الاستمرار في معاملتهما بالمعروف."},
+{q:"ما معنى قوله تعالى: (ولا تقل لهما أفّ)؟",a:"النهي عن إظهار التضجر أو إيذاء الوالدين بأقل كلمة."},
+{q:"اذكري مثالًا على الإحسان إلى الوالدين.",a:"مساعدتهما، واحترامهما، والدعاء لهما، وخفض الصوت عند الحديث معهما."},
+{q:"ما الدعاء الذي نتعلمه للوالدين من الآيات؟",a:"رب ارحمهما كما ربياني صغيرًا."},
+{q:"ما معنى التوحيد؟",a:"إفراد الله سبحانه وتعالى بما يختص به."},
+{q:"كيف يكون التواضع مع الوالدين؟",a:"بخفض الجناح لهما، والتعامل معهما برفق واحترام."},
+{q:"لماذا يجب أن نشكر الله ونحسن إلى الوالدين؟",a:"لأن الله أمر بعبادته وحده وبالإحسان إلى الوالدين."},
+{q:"اذكري سلوكًا ينافي برّ الوالدين.",a:"رفع الصوت عليهما أو الإساءة إليهما أو إهمالهما."},
+{q:"هل ينتهي برّ الوالدين عند كبر الأبناء؟",a:"لا، يستمر برّهما والإحسان إليهما والدعاء لهما."}
+];
+
+const dares=[
+"اذكري ثلاث صور من صور برّ الوالدين خلال 10 ثوانٍ.",
+"أكملي الآية: وقضى ربك ألا تعبدوا إلا إياه وبالوالدين...",
+"اذكري دعاءً جميلًا للوالدين.",
+"مثّلي موقفًا قصيرًا يوضح احترام الوالدين.",
+"اذكري سلوكين يدلّان على التواضع مع الوالدين.",
+"اشرحي معنى برّ الوالدين بجملة واحدة.",
+"اذكري فرقًا بين النصيحة للوالدين والإساءة إليهما.",
+"قولي فائدة واحدة تعلمتِها من الدرس."
+];
+
+const luck=[
+{t:"حظ سعيد! 🎀",v:2},{t:"مبروك! نقطة إضافية 🌸",v:1},
+{t:"هذه المرة تخطّي الدور 🍀",v:0},{t:"يا للأسف! خسرتِ نقطة واحدة",v:-1}
+];
+
+let scores={"التوحيد":0,"الإحسان":0,"الصدقة":0,"الرحمة":0};
+let current=null,usedQ=[],usedD=[],sound=false,remaining=30,interval=null;
+
+function renderTeams(){
+ document.getElementById("teams").innerHTML=teams.map(t=>
+ `<div class="team"><strong>${t}</strong><div class="score">${scores[t]}</div></div>`
+ ).join("");
+}
+renderTeams();
+
+function changeScore(n){
+ const t=document.getElementById("teamSelect").value;
+ scores[t]=Math.max(0,scores[t]+n);renderTeams();beep();
+}
+function resetScores(){
+ if(confirm("متأكدة من إعادة جميع النقاط؟")){
+ teams.forEach(t=>scores[t]=0);renderTeams();
+ }
+}
+function spin(){
+ let count=0;const wheel=document.getElementById("wheel");
+ const winner=document.getElementById("winner");
+ winner.textContent="";
+ const animation=setInterval(()=>{
+  wheel.textContent=students[Math.floor(Math.random()*students.length)];
+  count++;
+  if(count>18){
+   clearInterval(animation);
+   const name=students[Math.floor(Math.random()*students.length)];
+   wheel.textContent=name;winner.textContent="🌷 الطالبة المختارة: "+name;
+   beep();
+  }
+ },100);
+}
+function newQuestion(type){
+ current=type;
+ const p=document.getElementById("prompt");
+ const a=document.getElementById("answer");
+ const r=document.getElementById("reveal");
+ const actions=document.getElementById("taskActions");
+ a.style.display="none";a.textContent="";
+ r.style.display="none";actions.innerHTML="";
+ if(type==="truth"){
+  if(usedQ.length===questions.length)usedQ=[];
+  let available=questions.map((_,i)=>i).filter(i=>!usedQ.includes(i));
+  let i=available[Math.floor(Math.random()*available.length)];
+  usedQ.push(i);
+  p.textContent=questions[i].q;
+  a.textContent="الإجابة: "+questions[i].a;
+  r.style.display="inline-block";
+  actions.innerHTML='<button onclick="changeScore(1)">إجابة صحيحة +1</button><button class="secondary" onclick="beep()">انتهى الدور</button>';
+ }
+ if(type==="dare"){
+  if(usedD.length===dares.length)usedD=[];
+  let available=dares.map((_,i)=>i).filter(i=>!usedD.includes(i));
+  let i=available[Math.floor(Math.random()*available.length)];
+  usedD.push(i);
+  p.textContent=dares[i];
+  actions.innerHTML='<button onclick="changeScore(1)">تم التحدي +1</button><button class="secondary" onclick="nextPrompt()">تخطي بدون نقاط</button>';
+ }
+ if(type==="luck"){
+  const result=luck[Math.floor(Math.random()*luck.length)];
+  p.textContent=result.t;
+  if(result.v>0)actions.innerHTML=`<button onclick="changeScore(${result.v})">إضافة ${result.v} نقطة</button>`;
+  else if(result.v<0)actions.innerHTML='<button class="secondary" onclick="changeScore(-1)">خصم نقطة</button>';
+  else actions.innerHTML='<button class="secondary" onclick="nextPrompt()">تخطي الدور</button>';
+ }
+ beep();
+}
+function revealAnswer(){document.getElementById("answer").style.display="block";beep()}
+function nextPrompt(){
+ current=null;
+ document.getElementById("prompt").textContent="اختاري صراحة أو جرأة أو حظ ♡";
+ document.getElementById("answer").style.display="none";
+ document.getElementById("reveal").style.display="none";
+ document.getElementById("taskActions").innerHTML="";
+}
+function showTime(){
+ let m=String(Math.floor(remaining/60)).padStart(2,"0");
+ let s=String(remaining%60).padStart(2,"0");
+ document.getElementById("timer").textContent=m+":"+s;
+}
+function startTimer(){
+ if(interval)return;
+ interval=setInterval(()=>{
+  if(remaining>0){remaining--;showTime()}
+  else{pauseTimer();beep();alert("انتهى الوقت! ⏰")}
+ },1000);
+}
+function pauseTimer(){clearInterval(interval);interval=null}
+function resetTimer(){pauseTimer();remaining=30;showTime()}
+function toggleSound(){
+ sound=!sound;
+ document.getElementById("soundBtn").textContent=sound?"الصوت: مفتوح 🔊":"الصوت: مغلق 🔇";
+ if(sound)beep();
+}
+function beep(){
+ if(!sound)return;
+ try{
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const osc=ctx.createOscillator(),gain=ctx.createGain();
+  osc.connect(gain);gain.connect(ctx.destination);
+  osc.frequency.value=660;gain.gain.value=.07;
+  osc.start();osc.stop(ctx.currentTime+.12);
+ }catch(e){}
+}
+showTime();
+</script>
+</body>
+</html>
